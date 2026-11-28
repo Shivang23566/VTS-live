@@ -1498,3 +1498,102 @@ select {
 @media (max-width: 800px) {
   .transcript-test-form { align-items: stretch; flex-direction: column; }
 }
+
+.learner-sign-mode {
+  margin-top: var(--space-md);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--warm-grey);
+  border-radius: var(--radius-md);
+  background: rgba(237, 234, 229, 0.5);
+}
+.learner-sign-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+}
+.learner-sign-header h2 {
+  margin: 0;
+  color: var(--deep-teal);
+}
+.learner-sign-header > p {
+  color: var(--deep-teal);
+  font-weight: 700;
+}
+.gesture-disclosure,
+.gesture-privacy {
+  max-width: 75ch;
+  line-height: 1.55;
+  color: var(--deep-teal);
+}
+.gesture-disclosure {
+  padding: .75rem 1rem;
+  border-left: 4px solid var(--warm-yellow);
+  background: rgba(254, 249, 199, 0.5);
+}
+.gesture-privacy { font-size: .85rem; }
+.gesture-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: var(--space-md);
+}
+.gesture-camera-panel,
+.gesture-result-panel {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--warm-grey);
+  border-radius: var(--radius-md);
+  background: var(--cream);
+}
+.gesture-camera-panel { position: relative; }
+.gesture-camera {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: .6rem;
+  background: #19333a;
+}
+.gesture-camera-placeholder {
+  margin: 0;
+  padding: 1rem 0;
+  color: var(--deep-teal);
+}
+.gesture-controls,
+.gesture-output-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: .8rem;
+}
+.gesture-result-panel label { margin-top: .75rem; }
+.gesture-result-panel textarea {
+  width: 100%;
+  resize: vertical;
+  padding: .75rem;
+  border: 1px solid var(--deep-teal);
+  border-radius: .45rem;
+  color: var(--deep-teal);
+  background: #fff;
+  font: inherit;
+}
+.gesture-match,
+.gesture-no-match,
+.gesture-status,
+.gesture-error {
+  line-height: 1.5;
+}
+.gesture-match { color: #17613a; font-weight: 700; }
+.gesture-no-match { color: #7a4b00; }
+.gesture-status { color: var(--deep-teal); }
+.gesture-error {
+  padding: .75rem;
+  border: 1px solid #b42318;
+  border-radius: .4rem;
+  color: #891c15;
+}
+
+@media (max-width: 800px) {
+  .gesture-workspace { grid-template-columns: 1fr; }
+  .learner-sign-header { align-items: flex-start; flex-direction: column; }
+}

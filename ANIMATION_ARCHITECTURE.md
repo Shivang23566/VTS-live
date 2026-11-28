@@ -97,7 +97,10 @@ The rig uses a neutral face and does not reproduce nonmanual grammar. See
 
 ## Configuration and extension
 
-Vite proxies `/api` and `/ws` to `127.0.0.1:8000`. For a separately hosted frontend,
+Vite proxies `/api/gesture` to the separate loopback gesture service on
+`127.0.0.1:8001`; remaining `/api` requests and `/ws` go to the animation
+service on `127.0.0.1:8000`. The learner gesture integration and its model
+limitations are documented in [ARCHITECTURE.md](./ARCHITECTURE.md). For a separately hosted frontend,
 set `VITE_ANIMATION_WS_URL=wss://your-server/ws/animation` at build time, and list
 the frontend origin in `SIGN_ALLOWED_ORIGINS` on the backend. HTTPS pages must
 use WSS. `SIGN_DATABASE` selects an alternative SQLite path. No API key is needed.

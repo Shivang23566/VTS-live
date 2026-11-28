@@ -23,10 +23,14 @@ commands. The source archive download is about 264 MB;
 subsequent imports reuse it. See
 [data provenance and timing limitations](./data/README.md).
 
-The frontend dev server proxies `/api` and `/ws` to port 8000. Keep Vite on 5173,
-or configure `SIGN_ALLOWED_ORIGINS` with the actual browser origin. It defaults
+The frontend dev server proxies `/api/gesture` to the separate Python 3.12
+gesture service on port 8001, and other `/api` and `/ws` requests to this service
+on port 8000. Keep Vite on 5173, or configure `SIGN_ALLOWED_ORIGINS` with the
+actual browser origin. It defaults
 to `http://localhost:5173,http://127.0.0.1:5173`. `SIGN_DATABASE` overrides the
 SQLite path. `VITE_ANIMATION_WS_URL` selects a separately hosted WSS endpoint.
+The gesture dependencies are deliberately isolated in
+`velocity-transcript/.venv`; do not install them into this environment.
 
 Endpoints:
 

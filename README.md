@@ -1,10 +1,10 @@
 # VTS-live
 
 ShikshaSign Live is a browser-based classroom accessibility tool for the
-GRAVITON 2026 Problem Statement #30. It converts a teacher's English or Hindi
-speech into live captions. The default view now streams skeletal coordinates
-from Python into a WebGL ASL avatar. A separately labeled legacy mode plays
-the existing Indian Sign Language (ISL) lesson clips.
+GRAVITON 2026 Problem Statement #30. It supports teacher speech-to-sign output
+and an experimental learner sign-to-text workflow. The teacher view streams
+skeletal coordinates from Python into a WebGL ASL avatar; a separately labeled
+legacy mode plays approved Indian Sign Language (ISL) lesson clips.
 
 ## Live ASL avatar
 
@@ -22,9 +22,21 @@ This is an **experimental vocabulary composer**, not a trained general ASL
 translation model. Unknown words remain captions-only. Sentence grammar and
 facial expressions need further model/expert work. No PSL data or provider is used.
 
-See [ANIMATION_ARCHITECTURE.md](./ANIMATION_ARCHITECTURE.md) for module boundaries,
-protocol, configuration and limitations; [data provenance](./backend/data/README.md)
-identifies the actual ASLLVD source and provisional playback timing.
+## Learner sign-to-text
+
+The classroom includes a separate learner mode. It asks for camera permission
+only after **Enable camera**, records one four-second isolated sign after a
+countdown, and sends that video to a Python service bound to the same device.
+Accepted labels are appended to an editable text area; **Speak text** uses the
+browser's speech synthesis only after a user click.
+
+The current model has nine greeting labels and is experimental. It is not a
+continuous signing or general ASL sentence translator, and its confidence score
+is not calibrated for out-of-vocabulary rejection. The project owner identifies
+the current model as ASL, but checked-in training metadata still names the
+INCLUDE dataset; reconcile the model's training provenance before making
+production accuracy or language claims. See [the integrated system architecture](./ARCHITECTURE.md)
+for the model, API, privacy boundary, runtime setup and limitations.
 
 ### Start the complete app
 
@@ -34,22 +46,25 @@ For everyday use in this prepared workspace, run **one command**:
 npm.cmd run dev
 ```
 
-Open `http://127.0.0.1:5173`. Keep that terminal open. The launcher starts Python,
-checks that the local sign data is ready, then starts the page. It automatically
-restarts Python after an unexpected exit (up to three restarts in a minute).
-The page reconnects automatically; there is no reconnect button. Ctrl+C stops
-both services owned by the launcher. If a healthy Python server already exists,
-the launcher reuses it; that server remains managed by its original terminal.
+Open `http://127.0.0.1:5173`. Keep that terminal open. The launcher starts and
+checks the Python 3.11 animation service and Python 3.12 gesture service before
+starting the page. It automatically restarts either service after an unexpected
+exit, up to three restarts in a minute. The page reconnects automatically to
+animation; there is no reconnect button. Ctrl+C stops services owned by the
+launcher. If a healthy local service already exists, the launcher reuses it;
+that service remains managed by its original terminal.
 
 For a new installation, perform this one-time setup first. If you see
 `Python environment is missing`, the `.venv` setup has not been completed:
 
-Use Python **3.11**. Run from the repository root:
+Use Python **3.11** for the speech-to-sign backend and Python **3.12** for
+the isolated gesture service. Run from the repository root:
 
 ```powershell
 uv venv --python 3.11 .venv
 uv pip install --python .venv/Scripts/python.exe -r requirements.txt pytest httpx
 .venv/Scripts/python.exe -m backend.scripts.prepare_asl --download
+uv sync --project velocity-transcript --python 3.12 --group dev
 npm.cmd install
 ```
 
@@ -61,6 +76,9 @@ npm.cmd run dev
 ```
 
 Open `http://127.0.0.1:5173`, enter the classroom and use **Try the live ASL avatar**.
+Choose **Learner sign-to-text** to test the isolated-sign model. Gesture mode is
+available only while the local Python 3.12 service is running; hosted Render
+deployment does not receive learner camera clips.
 The text test needs no microphone; live speech uses Chrome/Edge recognition.
 Text-to-sign generation uses local Python and local coordinates without a cloud
 API. Browser microphone transcription is separate and is not guaranteed offline.
@@ -86,8 +104,11 @@ The original video mode remains local-first:
 
 ```bash
 npm install
-npm run dev
+npm run dev:frontend
 ```
+
+`npm run dev` starts the complete local stack; use `npm run dev:frontend` only
+when the Python services are managed separately.
 
 ### Backend dependencies
 
@@ -97,9 +118,10 @@ From the repository root:
 python -m pip install -r requirements.txt
 ```
 
-The root requirements file installs FastAPI and Uvicorn. Python is required for
-the ASL avatar, but not for the legacy video library. See
-[`backend/README.md`](./backend/README.md).
+The root `requirements.txt` belongs to the Python 3.11 animation backend. The
+learner gesture service has a separate Python 3.12 environment and dependency
+lock in `velocity-transcript/`. See the [contributor guide](./docs/CONTRIB.md)
+and [local runbook](./docs/RUNBOOK.md).
 
 Open the printed local URL in Chrome or Edge, allow microphone access, select
 English or Hindi, and start the lecture. The browser Speech Recognition API is
@@ -156,18 +178,28 @@ npm run build
 
 Tests cover legacy title matching/playback plus ASL vocabulary, imported
 landmarks, streaming order, cancellation, invalid data and motion smoothing.
+The gesture service has a separate test suite:
+
+```powershell
+Push-Location velocity-transcript
+.\.venv\Scripts\python.exe -m pytest tests -q
+Pop-Location
+```
 
 ## Repository map
 
 See [`ARCHITECTURE.md`](./ARCHITECTURE.md) for boundaries, data flow, safety
-rules, extension points, and the optional backend contract.
+rules, extension points, service/API contracts and model limitations.
 
 ## Deploy to Render
 
-The repository includes [`render.yaml`](./render.yaml) for a single Render web
-service. It installs the Python and JavaScript dependencies, downloads and
-prepares the ASL landmark catalogue during the build, builds the Vite frontend,
-and serves the frontend plus the API/WebSocket from FastAPI.
+The repository includes [`render.yaml`](./render.yaml) for the existing
+teacher-facing app. It installs the Python and JavaScript dependencies,
+downloads and prepares the ASL landmark catalogue during the build, builds the
+Vite frontend, and serves the frontend plus the API/WebSocket from FastAPI.
+The learner gesture service is deliberately not deployed to Render: the
+prototype contract requires local loopback inference so camera clips stay on
+the learner's device. Use `npm.cmd run dev` on the same device for that mode.
 
 After creating the service from the blueprint:
 

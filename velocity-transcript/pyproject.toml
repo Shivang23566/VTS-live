@@ -1,0 +1,31 @@
+[project]
+name = "velocity-transcript"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Shivang", email = "shivangkainth94@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "mediapipe==0.10.21",
+    "numpy>=1.26.0",
+    "opencv-contrib-python>=4.8.0",
+    "scikit-learn>=1.3.0",
+    "torch>=2.0.0",
+    "uvicorn[standard]>=0.30,<1",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27,<1",
+    "pytest>=8,<9",
+]
+
+[project.scripts]
+velocity-transcript = "velocity_transcript:main"
+
+[build-system]
+requires = ["uv_build>=0.12.7,<0.13.0"]
+build-backend = "uv_build"

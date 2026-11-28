@@ -7,6 +7,7 @@ import LandingPage from "./components/LandingPage";
 import AnimationView from "./components/AnimationView";
 import TranscriptTester from "./components/TranscriptTester";
 import AnimationTester from "./components/AnimationTester";
+import LearnerSignMode from "./components/LearnerSignMode";
 import CustomCursor from "./components/CustomCursor";
 import dictionary from "./data/signDictionary.json";
 import { createTranscriptParser, findConceptMatches, getLessonVideos } from "./lib/conceptMatcher";
@@ -83,6 +84,15 @@ export default function App() {
     setPlaybackError("");
     setViewMode((mode) => mode === "animation" ? "captions" : "animation");
   };
+  const switchToLearnerMode = () => {
+    speech.stop();
+    animation.cancel();
+    clear();
+    parser.reset();
+    setPlaybackError("");
+    setViewMode("gesture");
+  };
+  const switchToTeacherMode = () => setViewMode("animation");
 
   const playerProps = {
     current,
@@ -98,6 +108,7 @@ export default function App() {
   }
 
   const isAnimationMode = viewMode === "animation";
+  const isGestureMode = viewMode === "gesture";
 
   // ---------- Classroom ----------
   return (
@@ -105,44 +116,62 @@ export default function App() {
       <CustomCursor />
       <ClassroomMode>
         <section className="controls" aria-label="Lecture controls">
-          <label>
-            Speech language
-            <select value={language} onChange={(event) => { parser.reset(); animation.cancel(); setLanguage(event.target.value); }} disabled={speech.isRecording}>
-              <option value="en-IN">English</option>
-              <option value="hi-IN">हिन्दी</option>
-            </select>
-          </label>
-          {!isAnimationMode && <span className="lesson-label">Indian Sign Language</span>}
-
-          {/* Mode Toggle Button */}
-          <button
-            className={`button ${isAnimationMode ? "mode-btn-caption" : "mode-btn-anim"}`}
-            onClick={changeMode}
-          >
-            {isAnimationMode ? "Switch to ISL video library" : "Switch to live ASL avatar"}
-          </button>
-
-          <Microphone {...speech} onStart={handleStart} onStop={handleStop} />
-        </section>
-
-        {isAnimationMode
-          ? <AnimationTester language={language} catalog={animation.catalog} onTest={handleTestTranscript} status={animation.status} />
-          : <TranscriptTester videos={LESSON_VIDEOS} onTest={handleTestTranscript} status={matchStatus} />}
-        {playbackError && <p className="video-error" role="alert">{playbackError}</p>}
-
-        <section className="classroom-grid">
-          {isAnimationMode ? (
+          {isGestureMode ? (
             <>
-              <AnimationView animation={animation} onFailure={handleAnimationFailure} />
-              <LiveCaptions finalTranscript={finalTranscript} interimTranscript={speech.interimTranscript} />
+              <span className="lesson-label">ASL sign recognition</span>
+              <button className="button mode-btn-anim" onClick={switchToTeacherMode}>
+                Switch to teacher speech-to-sign
+              </button>
             </>
           ) : (
             <>
-              <ISLPlayer {...playerProps} />
-              <LiveCaptions finalTranscript={finalTranscript} interimTranscript={speech.interimTranscript} />
+              <label>
+                Speech language
+                <select value={language} onChange={(event) => { parser.reset(); animation.cancel(); setLanguage(event.target.value); }} disabled={speech.isRecording}>
+                  <option value="en-IN">English</option>
+                  <option value="hi-IN">हिन्दी</option>
+                </select>
+              </label>
+              {!isAnimationMode && <span className="lesson-label">Indian Sign Language</span>}
+
+              <button
+                className={`button ${isAnimationMode ? "mode-btn-caption" : "mode-btn-anim"}`}
+                onClick={changeMode}
+              >
+                {isAnimationMode ? "Switch to ISL video library" : "Switch to live ASL avatar"}
+              </button>
+              <button className="button mode-btn-anim" onClick={switchToLearnerMode}>
+                Learner sign-to-text
+              </button>
+              <Microphone {...speech} onStart={handleStart} onStop={handleStop} />
             </>
           )}
         </section>
+
+        {isGestureMode ? (
+          <LearnerSignMode />
+        ) : (
+          <>
+            {isAnimationMode
+              ? <AnimationTester language={language} catalog={animation.catalog} onTest={handleTestTranscript} status={animation.status} />
+              : <TranscriptTester videos={LESSON_VIDEOS} onTest={handleTestTranscript} status={matchStatus} />}
+            {playbackError && <p className="video-error" role="alert">{playbackError}</p>}
+
+            <section className="classroom-grid">
+              {isAnimationMode ? (
+                <>
+                  <AnimationView animation={animation} onFailure={handleAnimationFailure} />
+                  <LiveCaptions finalTranscript={finalTranscript} interimTranscript={speech.interimTranscript} />
+                </>
+              ) : (
+                <>
+                  <ISLPlayer {...playerProps} />
+                  <LiveCaptions finalTranscript={finalTranscript} interimTranscript={speech.interimTranscript} />
+                </>
+              )}
+            </section>
+          </>
+        )}
       </ClassroomMode>
     </>
   );
